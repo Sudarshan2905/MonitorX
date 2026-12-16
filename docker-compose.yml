@@ -1,18 +1,76 @@
-version: "3.8"
 
 services:
 
+  # MonitorX Node.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: monitorx-app:v1
+    container_name: monitorx-app
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+      LOKI_HOST: http://loki:3100
+    depends_on:
+      - loki
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus
+    container_name: monitorx-prometheus
     ports:
       - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana
+    container_name: monitorx-grafana
     ports:
       - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    restart: unless-stopped
 
   loki:
     image: grafana/loki
+    container_name: monitorx-loki
     ports:
       - "3100:3100"
+    volumes:
+      - ./loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+    command:
+      - "-config.file=/etc/loki/loki-config.yml"
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: monitorx-alloy
+    ports:
+      - "12345:12345"
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - alloy_data:/var/lib/alloy/data
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+  alloy_data:

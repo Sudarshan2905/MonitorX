@@ -17,7 +17,7 @@ const logger = createLogger({
         new transports.Console(),
 
         new LokiTransport({
-            host: "http://127.0.0.1:3100",
+            host: process.env.LOKI_HOST || "http://127.0.0.1:3100",
             labels: {
                 app: "node-monitor"
             },
@@ -29,7 +29,7 @@ const logger = createLogger({
 const responseTime = require("response-time");
 const {doSomeHeavyTask} =require('./util.js');
 
-const port= 8000;
+const port = process.env.PORT || 8000;
 
 const collectDefaultMetrics = client.collectDefaultMetrics;
 collectDefaultMetrics({register: client.register});

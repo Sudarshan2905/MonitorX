@@ -1,0 +1,14 @@
+
+node_modules
+npm-debug.log
+.git
+.gitignore
+
+grafana-backup.tar.gz
+grafana-current-backup.tar.gz
+
+.env
+.env.*
+!.env.example
+
+Snapshots/
