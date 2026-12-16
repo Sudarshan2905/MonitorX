@@ -1,21 +1,20 @@
 
-# Use Node.js LTS image
 FROM node:22-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy dependency files
+# Copy dependency files first for better caching
 COPY package*.json ./
 
 # Install production dependencies
 RUN npm ci --omit=dev
 
-# Copy application source code
-COPY . .
+# Copy application source
+COPY --chown=node:node . .
 
-# Application port
+# Run as non-root user
+USER node
+
 EXPOSE 8000
 
-# Start application
 CMD ["npm", "start"]

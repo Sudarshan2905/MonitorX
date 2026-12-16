@@ -5,3 +5,6 @@ node_modules/
 
 grafana-backup.tar.gz
 grafana-current-backup.tar.gz
+
+# GitHub Actions self-hosted runner
+actions-runner/
